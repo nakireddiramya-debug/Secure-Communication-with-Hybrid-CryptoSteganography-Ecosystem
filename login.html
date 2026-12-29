@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+
+<body>
+
+    <div class="login-page">
+
+        <div class="login-box">
+
+            <h1>🔐 Login</h1>
+
+            <p>Welcome Back</p>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter Email">
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter Password">
+
+            <button onclick="login()">
+                Login
+            </button>
+
+            <p>
+                Don't have an account?
+                <a href="register.html">
+                    Register
+                </a>
+            </p>
+
+            <a href="index.html">
+                ← Back to Home
+            </a>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        async function login() {
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            if (email === "" || password === "") {
+                alert("Please enter Email and Password");
+                return;
+            }
+
+            const user = {
+                email: email,
+                password: password
+            };
+
+            try {
+
+                const response = await fetch("http://localhost:8081/auth/login", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(user)
+
+                });
+
+                const result = await response.text();
+
+                alert(result);
+
+                if (result === "Login Successful") {
+
+    localStorage.setItem("loggedIn", "true");
+
+    window.location.href = "index.html";
+
+}
+
+            } catch (error) {
+
+                alert("Unable to connect to server.");
+                console.error(error);
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

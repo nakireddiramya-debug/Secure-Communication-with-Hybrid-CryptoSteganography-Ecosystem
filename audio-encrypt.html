@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Audio Encryption</title>
+
+    <link rel="stylesheet"
+          href="style.css">
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+
+        <i class="fa-solid fa-music"></i>
+
+        <span>
+            Audio Sending
+        </span>
+
+    </div>
+
+
+    <nav>
+
+        <a href="index.html">Home</a>
+
+        <a href="image.html">Image</a>
+
+        <a href="audio.html">Audio</a>
+
+        <a href="video.html">Video</a>
+
+        <a href="login.html">Login</a>
+
+    </nav>
+
+</header>
+
+
+<div class="module">
+
+    <div class="module-box">
+
+        <h1>
+            📤 Send Audio
+        </h1>
+
+        <p>
+            Encrypt your secret message and download the protected audio.
+        </p>
+
+
+        <form
+                id="audioForm"
+                action="http://localhost:8081/audio/upload"
+                method="POST"
+                enctype="multipart/form-data"
+                target="downloadFrame">
+
+
+            <label
+                    for="audioFile"
+                    class="upload-btn">
+
+                🎵 Choose WAV Audio
+
+            </label>
+
+
+            <input
+                    type="file"
+                    id="audioFile"
+                    name="file"
+                    accept=".wav,audio/wav"
+                    required>
+
+
+            <br>
+            <br>
+
+
+            <audio
+                    id="audioPlayer"
+                    controls
+                    style="
+                        display:none;
+                        width:100%;
+                    ">
+            </audio>
+
+
+            <br>
+            <br>
+
+
+            <textarea
+                    id="audioMessage"
+                    name="message"
+                    rows="6"
+                    placeholder="Enter Secret Message"
+                    required></textarea>
+
+
+            <br>
+            <br>
+
+
+            <input
+                    type="password"
+                    id="audioPassword"
+                    name="password"
+                    placeholder="Enter Password"
+                    required>
+
+
+            <br>
+            <br>
+
+
+            <button
+                    type="submit">
+
+                🔒 Encrypt & Download
+
+            </button>
+
+        </form>
+
+
+        <br>
+        <br>
+
+
+        <a href="audio-extract.html">
+            Go to Audio Receiving
+        </a>
+
+    </div>
+
+</div>
+
+
+<iframe
+        name="downloadFrame"
+        id="downloadFrame"
+        style="display:none;">
+</iframe>
+
+
+<script>
+
+const audioFile =
+        document.getElementById(
+                "audioFile"
+        );
+
+const audioPlayer =
+        document.getElementById(
+                "audioPlayer"
+        );
+
+const audioForm =
+        document.getElementById(
+                "audioForm"
+        );
+
+
+audioFile.addEventListener(
+        "change",
+        function () {
+
+            if (this.files.length === 0) {
+
+                audioPlayer.style.display =
+                        "none";
+
+                audioPlayer.src = "";
+
+                return;
+            }
+
+
+            const file =
+                    this.files[0];
+
+
+            audioPlayer.src =
+                    URL.createObjectURL(
+                            file
+                    );
+
+            audioPlayer.style.display =
+                    "block";
+        }
+);
+
+
+audioForm.addEventListener(
+        "submit",
+        function (event) {
+
+            const file =
+                    audioFile.files[0];
+
+            const message =
+                    document.getElementById(
+                            "audioMessage"
+                    ).value;
+
+            const password =
+                    document.getElementById(
+                            "audioPassword"
+                    ).value;
+
+
+            if (!file) {
+
+                event.preventDefault();
+
+                alert(
+                        "Please select a WAV audio file."
+                );
+
+                return;
+            }
+
+
+            if (!file.name
+                    .toLowerCase()
+                    .endsWith(".wav")) {
+
+                event.preventDefault();
+
+                alert(
+                        "Please select a WAV audio file."
+                );
+
+                return;
+            }
+
+
+            if (message.trim() === "") {
+
+                event.preventDefault();
+
+                alert(
+                        "Please enter a secret message."
+                );
+
+                return;
+            }
+
+
+            if (password.trim() === "") {
+
+                event.preventDefault();
+
+                alert(
+                        "Please enter a password."
+                );
+
+                return;
+            }
+
+
+            alert(
+                    "Encrypting audio..."
+            );
+
+        }
+);
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Video Receiving</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <i class="fa-solid fa-video"></i>
+        <span>Video Receiving</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="image.html">Image</a>
+        <a href="audio.html">Audio</a>
+        <a href="video.html">Video</a>
+        <a href="login.html">Login</a>
+    </nav>
+
+</header>
+
+<div class="module">
+
+    <div class="module-box">
+
+        <h1>📥 Receive Video</h1>
+
+        <p>
+            Select the encrypted video and enter the password.
+        </p>
+
+        <label for="videoFile" class="upload-btn">
+            📁 Choose Encrypted Video
+        </label>
+
+        <input
+            type="file"
+            id="videoFile"
+            accept="video/mp4,.mp4">
+
+        <br><br>
+
+        <video
+            id="videoPreview"
+            controls
+            style="display:none; width:100%; max-height:300px;">
+        </video>
+
+        <br><br>
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter Password">
+
+        <br><br>
+
+        <button
+            type="button"
+            id="extractButton">
+            🔓 Extract Message
+        </button>
+
+        <br><br>
+
+        <textarea
+            id="result"
+            rows="6"
+            placeholder="Extracted Secret Message"
+            readonly></textarea>
+
+    </div>
+
+</div>
+
+<script>
+
+/* GET ELEMENTS */
+
+const videoFile = document.getElementById("videoFile");
+const videoPreview = document.getElementById("videoPreview");
+const password = document.getElementById("password");
+const resultBox = document.getElementById("result");
+const extractButton = document.getElementById("extractButton");
+
+
+/* RESTORE PREVIOUS RESULT */
+
+const savedMessage = sessionStorage.getItem("videoExtractedMessage");
+
+if (savedMessage !== null) {
+    resultBox.value = savedMessage;
+}
+
+
+/* VIDEO PREVIEW */
+
+let videoURL = null;
+
+videoFile.addEventListener("change", function () {
+
+    if (this.files.length === 0) {
+        videoPreview.style.display = "none";
+        videoPreview.removeAttribute("src");
+        return;
+    }
+
+    const file = this.files[0];
+
+    if (videoURL !== null) {
+        URL.revokeObjectURL(videoURL);
+    }
+
+    videoURL = URL.createObjectURL(file);
+    videoPreview.src = videoURL;
+    videoPreview.style.display = "block";
+
+});
+
+
+/* EXTRACT BUTTON */
+
+extractButton.addEventListener("click", function () {
+    videoDecrypt();
+});
+
+
+/* VIDEO DECRYPT */
+
+async function videoDecrypt() {
+
+    const file = videoFile.files[0];
+    const enteredPassword = password.value.trim();
+
+    if (!file) {
+        alert("Please select the encrypted MP4 video.");
+        return;
+    }
+
+    if (enteredPassword === "") {
+        alert("Please enter the password.");
+        return;
+    }
+
+    if (!file.name.toLowerCase().endsWith(".mp4")) {
+        alert("Please select an MP4 video.");
+        return;
+    }
+
+    extractButton.disabled = true;
+    extractButton.textContent = "🔓 Extracting...";
+    resultBox.value = "Extracting message...";
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("password", enteredPassword);
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:8081/video/extract",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const result = await response.text();
+
+        if (!response.ok) {
+            throw new Error(result || "Server returned an error.");
+        }
+
+        resultBox.value = result;
+
+        sessionStorage.setItem(
+            "videoExtractedMessage",
+            result
+        );
+
+        resultBox.focus();
+
+    } catch (error) {
+
+        console.error("Video extraction error:", error);
+
+        resultBox.value =
+            "Unable to extract the message. Check that the backend is running and try again.";
+
+        sessionStorage.setItem(
+            "videoExtractedMessage",
+            resultBox.value
+        );
+
+    } finally {
+
+        extractButton.disabled = false;
+        extractButton.textContent = "🔓 Extract Message";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

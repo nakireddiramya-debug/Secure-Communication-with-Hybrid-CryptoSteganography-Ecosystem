@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Image Receiving</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <i class="fa-solid fa-image"></i>
+        <span>Image Receiving</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="image.html">Image</a>
+        <a href="audio.html">Audio</a>
+        <a href="video.html">Video</a>
+        <a href="login.html">Login</a>
+    </nav>
+
+</header>
+
+
+<div class="module">
+
+    <div class="module-box">
+
+        <h1>📥 Receive Image</h1>
+
+        <p>
+            Select the encrypted image and enter the password.
+        </p>
+
+
+        <label for="imageFile" class="upload-btn">
+            📁 Choose Encrypted Image
+        </label>
+
+        <input
+            type="file"
+            id="imageFile"
+            accept="image/png,image/jpeg,image/jpg">
+
+
+        <br><br>
+
+
+        <img
+            id="preview"
+            src=""
+            alt="Encrypted Image Preview"
+            style="
+                display:none;
+                max-width:400px;
+                max-height:300px;
+                border-radius:15px;
+            ">
+
+
+        <br><br>
+
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter Password">
+
+
+        <br><br>
+
+
+        <button
+            type="button"
+            id="extractButton">
+
+            🔓 Extract Message
+
+        </button>
+
+
+        <br><br>
+
+
+        <textarea
+            id="result"
+            rows="6"
+            placeholder="Extracted Secret Message"
+            readonly></textarea>
+
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   GET ELEMENTS
+   ========================= */
+
+const imageFile =
+    document.getElementById("imageFile");
+
+const preview =
+    document.getElementById("preview");
+
+const password =
+    document.getElementById("password");
+
+const resultBox =
+    document.getElementById("result");
+
+const extractButton =
+    document.getElementById("extractButton");
+
+
+/* =========================
+   RESTORE PREVIOUS RESULT
+   ========================= */
+
+const savedMessage =
+    sessionStorage.getItem("imageExtractedMessage");
+
+if (savedMessage !== null) {
+
+    resultBox.value = savedMessage;
+
+}
+
+
+/* =========================
+   IMAGE PREVIEW
+   ========================= */
+
+imageFile.addEventListener(
+    "change",
+    function () {
+
+        if (this.files.length === 0) {
+
+            preview.style.display = "none";
+            preview.src = "";
+
+            return;
+        }
+
+        const file = this.files[0];
+
+        const reader = new FileReader();
+
+        reader.onload =
+            function (event) {
+
+                preview.src =
+                    event.target.result;
+
+                preview.style.display =
+                    "block";
+            };
+
+        reader.readAsDataURL(file);
+    }
+);
+
+
+/* =========================
+   EXTRACT BUTTON
+   ========================= */
+
+extractButton.addEventListener(
+    "click",
+    function () {
+
+        imageDecrypt();
+
+    }
+);
+
+
+/* =========================
+   IMAGE DECRYPT
+   ========================= */
+
+async function imageDecrypt() {
+
+    const file =
+        imageFile.files[0];
+
+    const enteredPassword =
+        password.value.trim();
+
+
+    /* CHECK FILE */
+
+    if (!file) {
+
+        alert(
+            "Please select the encrypted image."
+        );
+
+        return;
+    }
+
+
+    /* CHECK PASSWORD */
+
+    if (enteredPassword === "") {
+
+        alert(
+            "Please enter the password."
+        );
+
+        return;
+    }
+
+
+    /* BUTTON */
+
+    extractButton.disabled = true;
+
+    extractButton.textContent =
+        "🔓 Extracting...";
+
+
+    /* FORM DATA */
+
+    const formData =
+        new FormData();
+
+    formData.append(
+        "file",
+        file
+    );
+
+    formData.append(
+        "password",
+        enteredPassword
+    );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "http://localhost:8081/image/extract",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+
+        const result =
+            await response.text();
+
+
+        /* =========================
+           DISPLAY RESULT
+           ========================= */
+
+        resultBox.value =
+            result;
+
+
+        /* =========================
+           SAVE RESULT
+           ========================= */
+
+        sessionStorage.setItem(
+            "imageExtractedMessage",
+            result
+        );
+
+
+        /* KEEP RESULT VISIBLE */
+
+        resultBox.focus();
+
+
+    } catch (error) {
+
+        console.error(
+            "Extraction error:",
+            error
+        );
+
+
+        resultBox.value =
+            "Unable to connect to backend.";
+
+
+        sessionStorage.setItem(
+            "imageExtractedMessage",
+            "Unable to connect to backend."
+        );
+
+    } finally {
+
+        extractButton.disabled =
+            false;
+
+        extractButton.textContent =
+            "🔓 Extract Message";
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Audio Receiving</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <i class="fa-solid fa-volume-high"></i>
+        <span>Audio Receiving</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="image.html">Image</a>
+        <a href="audio.html">Audio</a>
+        <a href="video.html">Video</a>
+        <a href="login.html">Login</a>
+    </nav>
+
+</header>
+
+
+<div class="module">
+
+    <div class="module-box">
+
+        <h1>📥 Receive Audio</h1>
+
+        <p>
+            Select the encrypted audio and enter the password.
+        </p>
+
+
+        <label for="audioFile" class="upload-btn">
+            📁 Choose Encrypted Audio
+        </label>
+
+        <input
+            type="file"
+            id="audioFile"
+            accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg">
+
+
+        <br><br>
+
+
+        <audio
+            id="audioPreview"
+            controls
+            style="display:none; width:100%;">
+        </audio>
+
+
+        <br><br>
+
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter Password">
+
+
+        <br><br>
+
+
+        <button
+            type="button"
+            id="extractButton">
+
+            🔓 Extract Message
+
+        </button>
+
+
+        <br><br>
+
+
+        <textarea
+            id="result"
+            rows="6"
+            placeholder="Extracted Secret Message"
+            readonly></textarea>
+
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   GET ELEMENTS
+   ========================= */
+
+const audioFile =
+    document.getElementById("audioFile");
+
+const audioPreview =
+    document.getElementById("audioPreview");
+
+const password =
+    document.getElementById("password");
+
+const resultBox =
+    document.getElementById("result");
+
+const extractButton =
+    document.getElementById("extractButton");
+
+
+/* =========================
+   RESTORE PREVIOUS RESULT
+   ========================= */
+
+const savedMessage =
+    sessionStorage.getItem("audioExtractedMessage");
+
+if (savedMessage !== null) {
+
+    resultBox.value = savedMessage;
+
+}
+
+
+/* =========================
+   AUDIO PREVIEW
+   ========================= */
+
+audioFile.addEventListener(
+    "change",
+    function () {
+
+        if (this.files.length === 0) {
+
+            audioPreview.style.display = "none";
+            audioPreview.src = "";
+
+            return;
+        }
+
+        const file = this.files[0];
+
+        const audioURL =
+            URL.createObjectURL(file);
+
+        audioPreview.src =
+            audioURL;
+
+        audioPreview.style.display =
+            "block";
+
+    }
+);
+
+
+/* =========================
+   EXTRACT BUTTON
+   ========================= */
+
+extractButton.addEventListener(
+    "click",
+    function () {
+
+        audioDecrypt();
+
+    }
+);
+
+
+/* =========================
+   AUDIO DECRYPT
+   ========================= */
+
+async function audioDecrypt() {
+
+    const file =
+        audioFile.files[0];
+
+    const enteredPassword =
+        password.value.trim();
+
+
+    /* CHECK FILE */
+
+    if (!file) {
+
+        alert(
+            "Please select the encrypted audio."
+        );
+
+        return;
+    }
+
+
+    /* CHECK PASSWORD */
+
+    if (enteredPassword === "") {
+
+        alert(
+            "Please enter the password."
+        );
+
+        return;
+    }
+
+
+    /* BUTTON */
+
+    extractButton.disabled = true;
+
+    extractButton.textContent =
+        "🔓 Extracting...";
+
+
+    /* FORM DATA */
+
+    const formData =
+        new FormData();
+
+    formData.append(
+        "file",
+        file
+    );
+
+    formData.append(
+        "password",
+        enteredPassword
+    );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "http://localhost:8081/audio/extract",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+
+        const result =
+            await response.text();
+
+
+        /* =========================
+           DISPLAY RESULT
+           ========================= */
+
+        resultBox.value =
+            result;
+
+
+        /* =========================
+           SAVE RESULT
+           ========================= */
+
+        sessionStorage.setItem(
+            "audioExtractedMessage",
+            result
+        );
+
+
+        /* KEEP RESULT VISIBLE */
+
+        resultBox.focus();
+
+
+    } catch (error) {
+
+        console.error(
+            "Extraction error:",
+            error
+        );
+
+
+        resultBox.value =
+            "Unable to connect to backend.";
+
+
+        sessionStorage.setItem(
+            "audioExtractedMessage",
+            "Unable to connect to backend."
+        );
+
+    } finally {
+
+        extractButton.disabled =
+            false;
+
+        extractButton.textContent =
+            "🔓 Extract Message";
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>

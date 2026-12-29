@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Image Encryption</title>
+
+    <link rel="stylesheet"
+          href="style.css">
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+
+<body>
+
+
+<header>
+
+    <div class="logo">
+
+        <i class="fa-solid fa-image"></i>
+
+        <span>
+            Image Sending
+        </span>
+
+    </div>
+
+
+    <nav>
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="image.html">
+            Image
+        </a>
+
+        <a href="audio.html">
+            Audio
+        </a>
+
+        <a href="video.html">
+            Video
+        </a>
+
+        <a href="login.html">
+            Login
+        </a>
+
+    </nav>
+
+</header>
+
+
+<div class="module">
+
+    <div class="module-box">
+
+        <h1>
+            📤 Send Image
+        </h1>
+
+
+        <p>
+            Encrypt your secret message and download the protected image.
+        </p>
+
+
+        <!--
+            FORM DIRECTLY CONNECTS TO SPRING BOOT
+
+            The browser sends the file to:
+            http://localhost:8081/image/upload
+
+            The backend returns the encrypted image file.
+
+            Because the backend returns Content-Disposition: attachment,
+            the browser downloads the encrypted image automatically.
+        -->
+
+        <form
+                id="imageForm"
+                action="http://localhost:8081/image/upload"
+                method="POST"
+                enctype="multipart/form-data"
+                target="downloadFrame">
+
+
+            <!-- IMAGE -->
+
+            <label
+                    for="imageFile"
+                    class="upload-btn">
+
+                📁 Choose Image
+
+            </label>
+
+
+            <input
+                    type="file"
+                    id="imageFile"
+                    name="file"
+                    accept="image/png,image/jpeg,image/jpg"
+                    required>
+
+
+            <br>
+            <br>
+
+
+            <!-- IMAGE PREVIEW -->
+
+            <img
+                    id="preview"
+                    src=""
+                    alt="Image Preview"
+                    style="
+                        display:none;
+                        max-width:400px;
+                        max-height:300px;
+                        border-radius:15px;
+                    ">
+
+
+            <br>
+            <br>
+
+
+            <!-- MESSAGE -->
+
+            <textarea
+                    id="message"
+                    name="message"
+                    rows="6"
+                    placeholder="Enter Secret Message"
+                    required>
+            </textarea>
+
+
+            <br>
+            <br>
+
+
+            <!-- PASSWORD -->
+
+            <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter Password"
+                    required>
+
+
+            <br>
+            <br>
+
+
+            <!-- BUTTON -->
+
+            <button
+                    type="submit">
+
+                🔒 Encrypt & Download
+
+            </button>
+
+
+        </form>
+
+
+        <br>
+        <br>
+
+
+        <a href="image-extract.html">
+            Go to Image Receiving
+        </a>
+
+    </div>
+
+</div>
+
+
+<!--
+    Hidden iframe.
+
+    The browser submits the form here instead of replacing
+    the current page.
+-->
+<iframe
+        name="downloadFrame"
+        id="downloadFrame"
+        style="display:none;">
+</iframe>
+
+
+<script>
+
+
+// =========================================================
+// IMAGE PREVIEW
+// =========================================================
+
+const imageFile =
+        document.getElementById("imageFile");
+
+const preview =
+        document.getElementById("preview");
+
+
+imageFile.addEventListener(
+        "change",
+        function () {
+
+            if (this.files.length === 0) {
+
+                preview.style.display =
+                        "none";
+
+                return;
+            }
+
+
+            const file =
+                    this.files[0];
+
+
+            const reader =
+                    new FileReader();
+
+
+            reader.onload =
+                    function (event) {
+
+                        preview.src =
+                                event.target.result;
+
+                        preview.style.display =
+                                "block";
+                    };
+
+
+            reader.readAsDataURL(file);
+
+        }
+);
+
+
+// =========================================================
+// FORM SUBMISSION
+// =========================================================
+
+const imageForm =
+        document.getElementById("imageForm");
+
+
+imageForm.addEventListener(
+        "submit",
+        function (event) {
+
+            const file =
+                    document.getElementById(
+                            "imageFile"
+                    ).files[0];
+
+
+            const message =
+                    document.getElementById(
+                            "message"
+                    ).value;
+
+
+            const password =
+                    document.getElementById(
+                            "password"
+                    ).value;
+
+
+            // Check image
+
+            if (!file) {
+
+                event.preventDefault();
+
+                alert(
+                        "Please select an image."
+                );
+
+                return;
+            }
+
+
+            // Check message
+
+            if (message.trim() === "") {
+
+                event.preventDefault();
+
+                alert(
+                        "Please enter a secret message."
+                );
+
+                return;
+            }
+
+
+            // Check password
+
+            if (password.trim() === "") {
+
+                event.preventDefault();
+
+                alert(
+                        "Please enter a password."
+                );
+
+                return;
+            }
+
+
+            /*
+                Form is valid.
+
+                Allow the browser to submit it directly
+                to Spring Boot.
+
+                Spring Boot returns the encrypted image.
+                Browser downloads it automatically.
+            */
+
+            alert(
+                    "Encrypting image..."
+            );
+
+        }
+);
+
+</script>
+
+
+</body>
+
+</html>
